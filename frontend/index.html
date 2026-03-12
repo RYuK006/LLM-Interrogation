@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL INTERROGATION SYSTEM v3.0</title>
+    <link rel="stylesheet" href="tailwind-local.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #0f0518;
+            color: #b026ff;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(176, 38, 255, 0.05) 0%, transparent 60%),
+                linear-gradient(rgba(176, 38, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(176, 38, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a0b2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #b026ff66;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b026ff;
+        }
+
+        .neon-border {
+            border: 1px solid #b026ff;
+            box-shadow: 0 0 10px rgba(176, 38, 255, 0.2), inset 0 0 10px rgba(176, 38, 255, 0.1);
+        }
+
+        .neon-border-red {
+            border: 1px solid #ff3333;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.2), inset 0 0 10px rgba(255, 51, 51, 0.1);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 5px rgba(176, 38, 255, 0.5);
+        }
+
+        .neon-text-red {
+            color: #ff3333;
+            text-shadow: 0 0 5px rgba(255, 51, 51, 0.8);
+        }
+
+        .btn-cyber {
+            background: rgba(176, 38, 255, 0.1);
+            border: 1px solid #b026ff;
+            color: #b026ff;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cyber:hover {
+            background: rgba(176, 38, 255, 0.3);
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.5);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .btn-cyber::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(176, 38, 255, 0.4), transparent);
+            transition: all 0.4s ease;
+        }
+
+        .btn-cyber:hover::before {
+            left: 100%;
+        }
+
+        .btn-accuse {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid #ff3333;
+            color: #ff3333;
+        }
+
+        .btn-accuse:hover {
+            background: rgba(255, 51, 51, 0.3);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .hidden-screen {
+            display: none !important;
+        }
+
+        .chat-assistant {
+            border-left: 2px solid #ff3333;
+            background: linear-gradient(90deg, rgba(255, 51, 51, 0.1) 0%, transparent 100%);
+        }
+
+        .chat-user {
+            border-right: 2px solid #b026ff;
+            background: linear-gradient(-90deg, rgba(176, 38, 255, 0.1) 0%, transparent 100%);
+        }
+
+        .glass-card {
+            background: rgba(30, 10, 60, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(176, 38, 255, 0.2);
+            border-radius: 16px;
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem !important;
+        }
+
+        .rounded-xl {
+            border-radius: 0.75rem !important;
+        }
+
+        .rounded-2xl {
+            border-radius: 1rem !important;
+        }
+
+
+
+        /* Ambient corner glow */
+        .corner-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(176, 38, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(176, 38, 255, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Pulsing border glow for cards */
+        @keyframes borderPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(176, 38, 255, 0.15), inset 0 0 8px rgba(176, 38, 255, 0.05);
+            }
+
+            50% {
+                box-shadow: 0 0 16px rgba(176, 38, 255, 0.3), inset 0 0 12px rgba(176, 38, 255, 0.1);
+            }
+        }
+
+        .level-card {
+            border: 1px solid rgba(176, 38, 255, 0.4);
+            background: linear-gradient(135deg, rgba(30, 10, 60, 0.5) 0%, rgba(15, 5, 24, 0.8) 100%);
+            animation: borderPulse 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            height: auto;
+            min-height: 160px;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .level-card:hover {
+            border-color: #b026ff;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.4), inset 0 0 15px rgba(176, 38, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .level-card-cleared {
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            background: linear-gradient(135deg, rgba(10, 40, 20, 0.5) 0%, rgba(5, 24, 15, 0.8) 100%);
+            animation: none;
+            height: auto;
+            min-height: 160px;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        /* Button Utilities */
+        .btn-primary {
+            background-color: rgba(176, 38, 255, 0.15);
+            border: 1px solid #b026ff;
+            color: #ffffff;
+        }
+
+        .btn-primary:not(:disabled):hover {
+            background-color: #b026ff;
+            color: #000000;
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: rgba(176, 38, 255, 0.1);
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .btn-secondary:not(:disabled):hover {
+            background-color: rgba(176, 38, 255, 0.2);
+            border-color: #b026ff;
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.4);
+        }
+
+        .btn-danger {
+            background-color: rgba(176, 38, 255, 0.1);
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #4b5563;
+            color: #9ca3af;
+        }
+
+        .btn-outline:hover {
+            color: #ffffff;
+            border-color: #9ca3af;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-text {
+            background-color: transparent;
+            border: none;
+            color: #6b7280;
+        }
+
+        .btn-text:hover {
+            color: #ef4444;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #4b5563;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen flex flex-col pt-2 relative">
+    <div id="dynamic-bg"
+        class="absolute inset-0 bg-cover bg-center opacity-30 z-0 transition-all duration-1000 hidden-screen blur-sm saturate-50">
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="p-4 mx-4 mb-2 flex justify-between items-center glass-card neon-border relative z-10 shrink-0">
+        <div class="flex items-center space-x-4">
+            <h1 class="text-2xl font-bold tracking-widest neon-text" data-text="SUSPECT ZERO">SUSPECT ZERO</h1>
+            <span
+                class="text-xs text-gray-500 uppercase tracking-widest border border-gray-700 px-2 py-1 rounded">Offline
+                Engine Active</span>
+        </div>
+        <div id="status-bar" class="flex items-center space-x-6 text-sm">
+            <div>SIGNAL <span class="text-green-500">SECURE</span></div>
+            <div>VER <span class="text-gray-400">2.5.7b-uncensored</span></div>
+            <div id="time-display" class="font-bold">00:00:00</div>
+        </div>
+    </header>
+
+    <!-- SCREEN 1: LEVEL SELECT -->
+    <div id="screen-level-select"
+        class="flex-1 flex flex-col min-h-0 px-6 pb-6 overflow-hidden relative z-10 hidden-screen">
+        <div class="flex-1 flex flex-col min-h-0 glass-card neon-border p-8 relative corner-glow">
+            <!-- Ambient light streaks -->
+            <div
+                class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#b026ff] to-transparent opacity-40">
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#b026ff] to-transparent opacity-40">
+            </div>
+            <div
+                class="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-transparent via-[#b026ff33] to-transparent">
+            </div>
+            <div
+                class="absolute top-0 right-0 h-full w-px bg-gradient-to-b from-transparent via-[#b026ff33] to-transparent">
+            </div>
+
+            <div class="flex justify-between items-end border-b border-[#b026ff44] pb-4 mb-6 shrink-0 relative z-10">
+                <div>
+                    <h2
+                        class="text-3xl font-black text-white tracking-widest uppercase mb-1 drop-shadow-[0_0_10px_rgba(176,38,255,0.5)]">
+                        ARCHIVES</h2>
+                    <p class="text-sm text-[#b026ff] uppercase tracking-wider">Select Active Case File</p>
+                </div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest font-bold">Secure Connection</div>
+            </div>
+            <div id="loading-levels" class="flex-1 flex items-center justify-center relative z-10">
+                <div class="animate-pulse text-[#b026ff] text-xl text-center font-bold tracking-widest uppercase">
+                    INITIALIZING LOCAL AI...<br><span class="text-sm text-gray-400 font-normal">FETCHING
+                        ARCHIVES...</span>
+                </div>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full z-10">
+                <div id="level-grid"
+                    class="absolute inset-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden pr-4 custom-scrollbar">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: INTERROGATION ROOM -->
+    <div id="screen-interrogation" class="flex-1 flex px-6 pb-6 gap-6 overflow-hidden relative z-10 hidden-screen">
+
+        <!-- LEFT COLUMN -->
+        <div style="flex: 45 0 0px;" class="flex flex-col min-h-0 min-w-0 overflow-hidden">
+
+            <!-- PANEL A: SUSPECT LIST (shown by default) -->
+            <div id="panel-suspects" class="flex-1 flex flex-col min-h-0 glass-card neon-border overflow-hidden">
+                <div class="p-6 shrink-0">
+                    <button onclick="returnToLevelSelect()"
+                        class="text-xs text-gray-400 hover:text-white mb-4 text-left uppercase transition inline-block w-fit tracking-wider">&lt;&lt;
+                        Return to Archives</button>
+                    <h2 id="current-case-title"
+                        class="text-2xl font-black text-white tracking-widest uppercase truncate mb-1">CASE</h2>
+                    <p id="current-location" class="text-sm text-[#b026ff] uppercase font-bold tracking-widest">LOCATION
+                    </p>
+                    <div id="level-storyline" style="max-height:60px;"
+                        class="text-[10px] text-gray-400 mt-2 leading-snug hidden-screen overflow-y-auto pr-2 custom-scrollbar border-l-2 border-[#b026ff44] pl-3 italic bg-purple-900/10 py-1">
+                        Connecting to Neuromancer Core...
+                    </div>
+                </div>
+                <div class="px-6 pb-2 shrink-0">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center">
+                        <span class="w-2 h-2 bg-[#b026ff] rounded-full mr-2 shadow-[0_0_5px_#b026ff]"></span> Subjects
+                        in Custody
+                    </h3>
+                </div>
+                <div id="suspect-list" class="flex-1 overflow-y-auto min-h-0 px-6 pb-6 space-y-3 custom-scrollbar">
+                </div>
+            </div>
+
+            <!-- PANEL B: INTERROGATION TRANSCRIPT (hidden by default) -->
+            <div id="panel-chat"
+                class="flex-1 flex flex-col min-h-0 glass-card neon-border overflow-hidden hidden-screen">
+                <!-- Header with ✕ Close Button -->
+                <div class="p-4 border-b border-[#b026ff44] bg-[#b026ff11] flex justify-between items-center shrink-0">
+                    <span class="font-bold uppercase tracking-widest text-white text-sm">INTERROGATION TRANSCRIPT</span>
+                    <button onclick="showSuspectList()"
+                        class="text-gray-400 hover:text-white transition text-xl leading-none font-bold"
+                        title="Return to Suspect List">&times;</button>
+                </div>
+                <!-- Chat History -->
+                <div id="chat-history"
+                    class="flex-1 overflow-y-auto min-h-0 p-5 space-y-6 scroll-smooth pr-3 custom-scrollbar">
+                    <div class="text-center text-gray-600 text-sm mt-10 uppercase tracking-widest font-bold">
+                        Awaiting Subject Selection...
+                    </div>
+                </div>
+                <!-- Input Area -->
+                <div class="p-4 shrink-0 border-t border-[#b026ff22]">
+                    <div class="flex space-x-3">
+                        <input type="text" id="user-input" placeholder="ENTER COMMAND OR MESSAGE..." disabled
+                            class="flex-1 bg-black/40 border border-[#b026ff44] text-[#b026ff] p-3 focus:outline-none focus:border-[#b026ff] focus:shadow-[0_0_15px_rgba(176,38,255,0.4)] transition rounded-lg text-sm uppercase tracking-wider placeholder-gray-600">
+                        <button id="send-btn" onclick="sendMessage()" disabled
+                            class="btn-primary px-8 font-bold tracking-widest uppercase rounded-lg transition-all duration-300">
+                            SEND
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DOSSIER -->
+        <aside id="panel-dossier" style="flex: 55 0 0px;"
+            class="flex flex-col min-h-0 min-w-0 overflow-hidden glass-card neon-border p-6 relative">
+            <!-- Blur overlay when no suspect selected -->
+            <div id="dossier-overlay"
+                class="absolute inset-0 bg-black/60 backdrop-blur-sm z-30 flex items-center justify-center transition-opacity duration-300">
+                <div
+                    class="text-[#b026ff] font-bold tracking-widest uppercase text-lg drop-shadow-[0_0_10px_#b026ff] animate-pulse">
+                    SELECT SUBJECT TO VIEW DOSSIER</div>
+            </div>
+
+            <div class="flex items-center space-x-2 mb-4 shrink-0">
+                <div
+                    class="w-3 h-3 rounded-full border border-[#b026ff] bg-[#b026ff] animate-pulse shadow-[0_0_10px_#b026ff]">
+                </div>
+                <h2 class="text-lg font-bold uppercase tracking-widest text-white">SUSPECT DOSSIER: <span
+                        id="active-suspect-name" class="text-[#b026ff]">NO SUBJECT</span></h2>
+            </div>
+
+            <div class="flex flex-1 min-h-0 gap-4 overflow-hidden">
+                <!-- Biometric & History Column -->
+                <div class="flex-1 flex flex-col gap-4 min-h-0 overflow-y-auto custom-scrollbar pr-2">
+                    <!-- Biometric Data -->
+                    <div class="border border-[#b026ff44] bg-[#b026ff05] rounded-lg p-4">
+                        <h3 class="font-bold text-white mb-3 uppercase tracking-wider text-sm">BIOMETRIC DATA (LIVE)
+                        </h3>
+                        <div class="mb-3">
+                            <div class="text-xs text-gray-400 font-bold uppercase mb-1">HEART RATE: <span
+                                    id="vital-hr-val" class="text-red-500">--- BPM</span></div>
+                            <div class="w-full h-8 relative">
+                                <svg id="vital-hr-chart" class="w-full h-full stroke-red-500" preserveAspectRatio="none"
+                                    viewBox="0 0 100 20" fill="none" stroke-width="1">
+                                    <path
+                                        d="M0,10 L10,10 L15,5 L20,15 L25,0 L30,20 L35,10 L45,10 L50,8 L55,12 L60,10 L70,10 L75,2 L80,18 L85,10 L100,10" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="text-xs text-gray-400 font-bold uppercase mb-1">STRESS LEVELS: <span
+                                    id="vital-stress-val" class="text-[#ff9933]">---%</span></div>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex-1 h-6 relative flex items-center">
+                                    <div class="w-full flex justify-between space-x-1">
+                                        <div class="h-3 w-1 bg-[#ff9933] opacity-50"></div>
+                                        <div class="h-5 w-1 bg-[#ff9933] opacity-70"></div>
+                                        <div class="h-4 w-1 bg-[#ff9933] opacity-60"></div>
+                                        <div class="h-6 w-1 bg-[#ff9933] opacity-90"></div>
+                                        <div class="h-8 w-1 bg-[#ff9933] shadow-[0_0_5px_#ff9933]"></div>
+                                        <div class="h-7 w-1 bg-[#ff9933] shadow-[0_0_5px_#ff9933]"></div>
+                                        <div class="h-5 w-1 bg-[#ff9933] opacity-70"></div>
+                                        <div class="h-4 w-1 bg-[#b026ff] opacity-40"></div>
+                                        <div class="h-3 w-1 bg-[#b026ff] opacity-40"></div>
+                                        <div class="h-3 w-1 bg-[#b026ff] opacity-40"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400 font-bold uppercase mb-1">NEURAL ACTIVITY: <span
+                                    id="vital-neural-val" class="text-[#3399ff]">UNKNOWN</span></div>
+                            <div class="w-full h-8 relative">
+                                <svg id="vital-neural-chart" class="w-full h-full stroke-[#3399ff]"
+                                    preserveAspectRatio="none" viewBox="0 0 100 20" fill="none" stroke-width="1.5">
+                                    <path
+                                        d="M0,10 C5,10 10,5 15,10 C20,15 25,5 30,10 C35,15 40,-5 45,5 C50,15 55,-5 60,10 C65,25 70,5 75,10 C80,15 85,5 90,10 C95,15 100,10 100,10" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Personal History -->
+                    <div class="border border-[#b026ff44] bg-[#b026ff05] rounded-lg p-4">
+                        <h3 class="font-bold text-white mb-3 uppercase tracking-wider text-sm">PERSONAL HISTORY &
+                            AFFILIATIONS</h3>
+                        <div id="dossier-details" class="text-[11px] text-[#cccccc] leading-loose">
+                            <div><span class="font-bold">NAME:</span> <span id="dossier-name">Loading...</span></div>
+                            <div><span class="font-bold">ROLE:</span> <span id="dossier-role">Loading...</span></div>
+                            <div><span class="font-bold">LST KNOWN LOC:</span> <span
+                                    id="dossier-location">Unknown</span></div>
+                            <div class="mt-2 text-gray-500 italic">"Additional intel restricted by High Command."</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sub-Column (Image & Buttons) -->
+                <div class="w-1/3 flex flex-col gap-4 shrink-0">
+                    <div
+                        class="flex-1 border border-[#b026ff44] bg-[#b026ff05] rounded-lg relative overflow-hidden group min-h-0">
+                        <img id="suspect-image"
+                            src="https://image.pollinations.ai/prompt/cyberpunk%20suspect%20portrait%20dark%20synthwave?width=400&height=400&nologo=true"
+                            alt="Suspect"
+                            class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-500">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-b from-transparent via-[#b026ff11] to-transparent bg-[length:100%_4px] opacity-30 pointer-events-none">
+                        </div>
+                        <div class="absolute inset-0 bg-purple-900 mix-blend-color opacity-40"></div>
+                        <div
+                            class="absolute bottom-4 left-0 w-full flex justify-center transform -rotate-12 pointer-events-none">
+                            <div
+                                class="border-2 border-red-600 bg-red-900/40 text-red-500 font-black tracking-widest px-4 py-1 text-sm uppercase shadow-[0_0_15px_rgba(220,38,38,0.5)] backdrop-blur-sm">
+                                SUSPECT IDENTIFIED</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-3 shrink-0">
+                        <button id="scan-btn" onclick="initiateScan()"
+                            class="btn-secondary py-3 rounded-lg text-sm font-bold uppercase tracking-widest transition-all duration-300 relative overflow-hidden group">
+                            <span class="relative z-10">INITIATE SCAN</span>
+                            <div
+                                class="absolute inset-0 bg-gradient-to-r from-transparent via-[#b026ff44] to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-700">
+                            </div>
+                        </button>
+                        <button onclick="openNotebookModal()"
+                            class="btn-secondary py-3 rounded-lg text-sm font-bold uppercase tracking-widest transition-all duration-300">EVIDENCE</button>
+                        <button onclick="openAccuseModal()"
+                            class="btn-danger py-3 rounded-lg text-sm font-bold uppercase tracking-widest transition">ACCUSE</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL: EVIDENCE / NOTEBOOK -->
+    <div id="notebook-modal"
+        class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden-screen backdrop-blur-md">
+        <div style="background-color: #1a0b2e;"
+            class="neon-border p-8 w-full max-w-3xl rounded-xl relative overflow-hidden shadow-[0_0_40px_rgba(176,38,255,0.2)]">
+            <div class="flex justify-between items-center border-b border-[#b026ff44] pb-4 mb-6">
+                <h2 class="text-2xl font-black uppercase tracking-widest text-white flex items-center">
+                    <span
+                        class="w-3 h-3 rounded-full border border-[#b026ff] bg-[#b026ff] animate-pulse mr-4 shadow-[0_0_10px_#b026ff]"></span>
+                    DETECTIVE'S NOTEBOOK
+                </h2>
+                <div class="flex items-center space-x-6">
+                    <span id="save-status"
+                        class="text-sm font-bold text-green-500 opacity-0 transition-opacity tracking-widest uppercase">SAVED</span>
+                    <button onclick="closeNotebookModal()"
+                        class="text-gray-400 hover:text-white transition text-2xl leading-none">&times;</button>
+                </div>
+            </div>
+            <textarea id="notebook"
+                class="w-full h-80 bg-black/40 border border-[#b026ff22] text-[#b026ff] p-5 text-base resize-none focus:outline-none focus:border-[#b026ff] focus:shadow-[0_0_15px_rgba(176,38,255,0.2)] rounded-lg leading-relaxed font-mono transition-all"
+                placeholder="> Input case theories down here...
+> Data is saved locally.
+> Find motive.
+> Find opportunity."></textarea>
+            <div class="mt-6 flex justify-between items-center">
+                <button onclick="clearNotebook()"
+                    class="btn-text text-sm font-bold uppercase tracking-widest transition">Clear
+                    File</button>
+                <button onclick="closeNotebookModal()"
+                    class="btn-primary px-8 py-3 rounded-lg text-sm font-bold uppercase tracking-widest transition-all">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ACCUSATION -->
+    <div id="accuse-modal"
+        class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center hidden-screen backdrop-blur-sm">
+        <div class="neon-border-red bg-black p-8 max-w-lg w-full rounded-xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-red-600"></div>
+            <h2 class="text-3xl font-bold neon-text-red mb-2 uppercase" data-text="FILE OFFICIAL CHARGES">FILE OFFICIAL
+                CHARGES</h2>
+            <p class="text-gray-400 mb-6 text-sm">Submit your final theory to the High Command. If you are wrong, the
+                real culprit escapes forever.</p>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-red-500 text-sm font-bold mb-2 uppercase">Select Perpetrator</label>
+                    <select id="accuse-suspect-select"
+                        class="w-full bg-black border border-red-500/50 text-white p-3 focus:outline-none focus:border-red-500 appearance-none rounded">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-red-500 text-sm font-bold mb-2 uppercase">Log Motive / Evidence</label>
+                    <textarea id="accuse-motive"
+                        class="w-full bg-black border border-red-500/50 text-white p-3 h-24 resize-none focus:outline-none focus:border-red-500 rounded"
+                        placeholder="Detail the suspect's motive..."></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4">
+                <button onclick="closeAccuseModal()"
+                    class="btn-outline px-6 py-2 transition uppercase rounded">Abort</button>
+                <button onclick="submitAccusation()"
+                    class="btn-cyber btn-accuse px-6 py-2 font-bold tracking-widest uppercase rounded">CONFIRM
+                    ACCUSATION</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: RESULT -->
+    <div id="result-modal"
+        class="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center hidden-screen flex-col">
+        <h1 id="result-title" class="text-5xl font-bold mb-6 tracking-widest uppercase"></h1>
+        <p id="result-message" class="text-xl text-center max-w-2xl mb-8 leading-relaxed"></p>
+        <p id="result-truth" class="text-gray-400 max-w-2xl text-center mb-12 border-l-4 border-gray-600 pl-4"></p>
+        <button onclick="returnToLevelSelectFromResult()"
+            class="btn-cyber px-8 py-4 text-lg font-bold tracking-widest uppercase rounded">RETURN TO ARCHIVES</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
